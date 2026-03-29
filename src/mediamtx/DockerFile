@@ -1,0 +1,7 @@
+FROM alpine:latest AS builder
+RUN apk add --no-cache curl
+
+FROM bluenviron/mediamtx:latest
+COPY --from=builder /usr/bin/curl /usr/bin/curl
+COPY --from=builder /lib /lib
+COPY --from=builder /usr/lib /usr/lib

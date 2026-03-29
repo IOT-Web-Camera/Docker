@@ -1,0 +1,36 @@
+services:
+  # 1. Le Site Web (PHP + Nginx)
+  web:
+    image: webdevops/php-nginx:8.3
+    container_name: sodium-web
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./www:/app
+    environment:
+      - WEB_DOCUMENT_ROOT=/app/public
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # ← AJOUT ESSENTIEL
+
+  # 2. Le Relais Vidéo (MediaMTX)
+  mediamtx:
+    build:
+      context: ./mediamtx
+    container_name: sodium-mediamtx
+    restart: always
+    network_mode: host
+    volumes:
+      - ./mediamtx/mediamtx.yml:/mediamtx.yml
+
+  # 3. Le Pont de Commande (Python WebSockets)
+  bridge:
+    build: ./bridge
+    container_name: sodium-bridge
+    restart: always
+    network_mode: host
+    environment:
+      - PYTHONUNBUFFERED=1
+
+volumes:
+  portainer_data:

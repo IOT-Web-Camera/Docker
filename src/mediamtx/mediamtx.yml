@@ -1,0 +1,24 @@
+logLevel: info
+
+authMethod: http
+authHTTPAddress: http://127.0.0.1/api/mediamtx/auth
+
+api: yes
+apiAddress: 0.0.0.0:9997
+
+rtsp: yes
+rtspAddress: :8554
+
+webrtc: yes
+webrtcAddress: :8889
+webrtcICEUDPMuxAddress: :8189
+
+paths:
+  all:
+    source: publisher
+    runOnReady: >
+      wget -qO- --post-data='{"path":"$MTX_PATH","action":"publish"}' \
+      --header="Content-Type: application/json" \
+      http://host.docker.internal/api/camera/heartbeat
+    runOnReadyRestart: yes
+
